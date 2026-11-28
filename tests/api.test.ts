@@ -88,6 +88,46 @@ describe('API', () => {
     expect((await post(payload)).status).toBe(409);
   });
 
+  it('creates a Lima booking during local office hours despite its later UTC time', async () => {
+    const response = await post({
+      roomId: 'lima-amazonas',
+      title: 'Reunión de tarde',
+      organizer: 'alguien@example.com',
+      start: '2026-12-01T21:00:00.000Z',
+      end: '2026-12-01T22:00:00.000Z',
+      timeZone: 'UTC',
+    });
+
+    expect(response.status).toBe(201);
+    expect(await response.json()).toMatchObject({
+      title: 'Reunión de tarde',
+      start: '2026-12-01T21:00:00.000Z',
+      end: '2026-12-01T22:00:00.000Z',
+    });
+  });
+
+  it('rejects a Lima booking before local opening time without creating it', async () => {
+    const response = await post({
+      roomId: 'lima-amazonas',
+      title: 'Reunión de madrugada',
+      organizer: 'alguien@example.com',
+      start: '2026-12-01T08:00:00.000Z',
+      end: '2026-12-01T09:00:00.000Z',
+      timeZone: 'America/Santiago',
+    });
+
+    expect(response.status).toBe(422);
+    expect(await response.json()).toEqual({
+      error: {
+        code: 'outside_office_hours',
+        message: 'La sede Lima atiende de 8:00 a 20:00.',
+      },
+    });
+    expect(await roomBookings('lima-amazonas')).not.toContainEqual(
+      expect.objectContaining({ title: 'Reunión de madrugada' }),
+    );
+  });
+
   it.each([
     {
       title: 'Taller temprano',
