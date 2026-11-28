@@ -24,6 +24,16 @@ const post = (body: unknown) =>
     body: JSON.stringify(body),
   });
 
+const roomBookings = async (roomId: string): Promise<unknown[]> => {
+  const response = await fetch(`${base}/api/calendar?siteId=lima&date=2026-12-01`);
+  const body = (await response.json()) as {
+    rooms: Array<{ room: { id: string }; bookings: unknown[] }>;
+  };
+  const room = body.rooms.find((item) => item.room.id === roomId);
+  if (!room) throw new Error(`No se encontró la sala ${roomId}.`);
+  return room.bookings;
+};
+
 describe('API', () => {
   it('lists sites with the local date of each one', async () => {
     const body = await (await fetch(`${base}/api/sites`)).json();
@@ -48,6 +58,73 @@ describe('API', () => {
     };
     expect((await post(payload)).status).toBe(201);
     expect((await post(payload)).status).toBe(409);
+  });
+
+  it.each([
+    {
+      title: 'Taller temprano',
+      start: '2026-12-01T13:00:00.000Z',
+      end: '2026-12-01T15:00:00.000Z',
+    },
+    {
+      title: 'Taller tardío',
+      start: '2026-12-01T15:00:00.000Z',
+      end: '2026-12-01T17:00:00.000Z',
+    },
+    {
+      title: 'Taller envolvente',
+      start: '2026-12-01T13:00:00.000Z',
+      end: '2026-12-01T17:00:00.000Z',
+    },
+    {
+      title: 'Taller contenido',
+      start: '2026-12-01T14:30:00.000Z',
+      end: '2026-12-01T15:30:00.000Z',
+    },
+  ])('rejects $title without changing the existing booking', async ({ title, start, end }) => {
+    const before = await roomBookings('lima-andes');
+    expect(before).toContainEqual(
+      expect.objectContaining({
+        id: 'b-001',
+        title: 'Revisión semanal de producto',
+        start: '2026-12-01T14:00:00.000Z',
+        end: '2026-12-01T16:00:00.000Z',
+      }),
+    );
+
+    const response = await post({
+      roomId: 'lima-andes',
+      title,
+      organizer: 'alguien@example.com',
+      start,
+      end,
+    });
+    expect(response.status).toBe(409);
+    expect(await response.json()).toEqual({
+      error: {
+        code: 'room_conflict',
+        message: 'La sala ya está reservada de 09:00 a 11:00.',
+      },
+    });
+    expect(await roomBookings('lima-andes')).toEqual(before);
+  });
+
+  it.each([
+    {
+      roomId: 'lima-andes',
+      title: 'Reunión siguiente',
+      start: '2026-12-01T16:00:00.000Z',
+      end: '2026-12-01T17:00:00.000Z',
+    },
+    {
+      roomId: 'lima-pacifico',
+      title: 'Reunión en Pacífico',
+      start: '2026-12-01T14:00:00.000Z',
+      end: '2026-12-01T15:00:00.000Z',
+    },
+  ])('creates $title in a free slot', async ({ roomId, title, start, end }) => {
+    const response = await post({ roomId, title, organizer: 'alguien@example.com', start, end });
+    expect(response.status).toBe(201);
   });
 
   it('cancels a future booking and answers 404 afterwards', async () => {
