@@ -19,7 +19,7 @@ export function calendarRouter({ store }: AppContext): Router {
     }
 
     const rooms = store.listRooms(site.id);
-    const byDay = groupByDay(store.listBookings(rooms.map((r) => r.id)));
+    const byDay = groupByDay(store.listBookings(rooms.map((r) => r.id)), site.timeZone);
     const ofDay = byDay.get(date) ?? [];
 
     const body: CalendarResponse = {

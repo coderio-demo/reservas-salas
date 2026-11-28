@@ -4,7 +4,7 @@
 
 ## 2. Calendario en hora local
 
-- [ ] 2.1 Actualizar `groupByDay` en `src/server/booking/calendar.ts` para agrupar por la fecha local del inicio usando `localDate` y la zona IANA de la sede, mantener el orden ascendente por instante UTC y pasar `site.timeZone` desde `src/server/routes/calendar.ts`; ampliar las pruebas unitarias de Vitest en `tests/calendar.test.ts` para agrupación local y orden UTC, y añadir una prueba unitaria de `formatRange` para la presentación 19:30–20:00 en `tests/format.test.ts`; en el arnés de API de `tests/api.test.ts`, comprobar que al consultar Lima el 1 de diciembre aparece en Titicaca la reserva con `start` y `end` UTC intactos, y que al consultar el 2 de diciembre no aparece; pasan `npm run build`, `npm run lint` y `npm test`.
+- [x] 2.1 Actualizar `groupByDay` en `src/server/booking/calendar.ts` para agrupar por la fecha local del inicio usando `localDate` y la zona IANA de la sede, mantener el orden ascendente por instante UTC y pasar `site.timeZone` desde `src/server/routes/calendar.ts`; ampliar las pruebas unitarias de Vitest en `tests/calendar.test.ts` para agrupación local y orden UTC, y añadir una prueba unitaria de `formatRange` para la presentación 19:30–20:00 en `tests/format.test.ts`; en el arnés de API de `tests/api.test.ts`, comprobar que al consultar Lima el 1 de diciembre aparece en Titicaca la reserva con `start` y `end` UTC intactos, y que al consultar el 2 de diciembre no aparece; pasan `npm run build`, `npm run lint` y `npm test`.
 
 ## 3. Horario de oficina local
 

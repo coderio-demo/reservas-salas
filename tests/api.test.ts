@@ -48,6 +48,34 @@ describe('API', () => {
     expect(andes.bookings.map((b: { id: string }) => b.id)).toEqual(['b-001', 'b-006']);
   });
 
+  it('includes the late Lima booking on its local date with its UTC instants intact', async () => {
+    const response = await fetch(`${base}/api/calendar?siteId=lima&date=2026-12-01`);
+    const body = (await response.json()) as {
+      rooms: Array<{ room: { id: string }; bookings: Array<Record<string, unknown>> }>;
+    };
+    const titicaca = body.rooms.find((item) => item.room.id === 'lima-titicaca');
+
+    expect(titicaca?.bookings).toContainEqual(
+      expect.objectContaining({
+        title: 'Cierre mensual con finanzas',
+        start: '2026-12-02T00:30:00.000Z',
+        end: '2026-12-02T01:00:00.000Z',
+      }),
+    );
+  });
+
+  it('does not include the late Lima booking on the following UTC date', async () => {
+    const response = await fetch(`${base}/api/calendar?siteId=lima&date=2026-12-02`);
+    const body = (await response.json()) as {
+      rooms: Array<{ room: { id: string }; bookings: Array<{ title: string }> }>;
+    };
+    const titicaca = body.rooms.find((item) => item.room.id === 'lima-titicaca');
+
+    expect(titicaca?.bookings).not.toContainEqual(
+      expect.objectContaining({ title: 'Cierre mensual con finanzas' }),
+    );
+  });
+
   it('creates a booking and then rejects the same slot', async () => {
     const payload = {
       roomId: 'lima-amazonas',
