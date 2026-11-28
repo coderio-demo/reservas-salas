@@ -1,4 +1,9 @@
-## ADDED Requirements
+# room-bookings Specification
+
+## Purpose
+Define how room bookings detect conflicts, appear by each site's local calendar date, and follow the site's configured local office hours.
+
+## Requirements
 
 ### Requirement: Rechazo de solapamientos en la misma sala
 El sistema MUST rechazar una nueva reserva cuando su intervalo se solape con una reserva existente de la misma sala, y SHALL informar el horario ocupado en la zona de la sede. Las reservas en salas distintas no entran en conflicto y los intervalos contiguos son válidos.
